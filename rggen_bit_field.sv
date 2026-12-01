@@ -31,7 +31,7 @@ module rggen_bit_field
   input   logic [WIDTH-1:0]           i_value,
   input   logic [WIDTH-1:0]           i_mask,
   output  logic [WIDTH-1:0]           o_value,
-  output  logic [WIDTH-1:0]           o_value_unmasked
+  output  logic [WIDTH-1:0]           o_value_masked
 );
   localparam  bit SW_WRITABLE     = SW_READ_ACTION != RGGEN_WRITE_NONE;
   localparam  bit SW_READABLE     = SW_READ_ACTION != RGGEN_READ_NONE;
@@ -220,25 +220,15 @@ module rggen_bit_field
   logic [WIDTH-1:0] read_data;
 
   always_comb begin
-    bit_field_if.value  = value;
-    if (EXTERNAL_MASK) begin
-      bit_field_if.read_data  = read_data & i_mask;
-    end
-    else begin
-      bit_field_if.read_data  = read_data;
-    end
+    bit_field_if.read_data  = read_data;
+    bit_field_if.value      = (EXTERNAL_MASK) ? value & i_mask : value;
   end
 
   always_comb begin
     o_write_trigger   = trigger[0];
     o_read_trigger    = trigger[1];
-    o_value_unmasked  = value;
-    if (EXTERNAL_MASK) begin
-      o_value = value & i_mask;
-    end
-    else begin
-      o_value = value;
-    end
+    o_value           = value;
+    o_value_masked    = (EXTERNAL_MASK) ? value & i_mask : value;
   end
 
   always_comb begin
